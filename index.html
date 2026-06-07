@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>字母宠物餐厅</title>
+    <link rel="stylesheet" href="./styles.css?v=20260607-plain-ultra" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup" aria-label="字母宠物餐厅">
+          <div class="brand-mark" aria-hidden="true">Aa</div>
+          <div>
+            <h1>字母宠物餐厅</h1>
+            <p>今天服务 <strong id="todayCount">3</strong> 只字母精灵</p>
+          </div>
+        </div>
+        <div class="score-strip" aria-live="polite">
+          <span class="score-pill"><span aria-hidden="true">★</span><b id="totalStars">0</b></span>
+          <span class="score-pill"><span aria-hidden="true">♡</span><b id="happyPoints">0</b></span>
+        </div>
+      </header>
+
+      <main>
+        <nav class="view-nav" aria-label="页面导航">
+          <button class="view-tab active" id="mapNav">闯关地图</button>
+          <button class="view-tab" id="challengeNav">游戏页面</button>
+          <button class="view-tab" id="rewardNav">奖励页面</button>
+        </nav>
+
+        <section class="map-page" id="mapPage" aria-label="闯关地图">
+          <section class="level-map-card" aria-label="关卡地图">
+            <div class="section-heading">
+              <span class="kicker">餐厅小路</span>
+              <h2>选择一个关卡开始</h2>
+            </div>
+            <div class="level-map" id="levelMap"></div>
+          </section>
+
+        <section class="hero-board" aria-label="今日营业任务">
+          <div class="task-stage">
+            <div class="counter-scene" aria-hidden="true">
+              <div class="awning"></div>
+              <div class="shelf"></div>
+              <div class="pet-row" id="petRow"></div>
+              <div class="counter"></div>
+            </div>
+            <div class="mission-panel">
+              <div class="panel-head">
+                <span class="kicker">今日营业</span>
+                <div class="day-switcher" role="group" aria-label="训练日期">
+                  <button class="icon-btn" id="prevDay" aria-label="前一天">‹</button>
+                  <span id="dayLabel">第1天</span>
+                  <button class="icon-btn" id="nextDay" aria-label="后一天">›</button>
+                </div>
+              </div>
+              <div class="letter-chips" id="todayLetters" aria-label="今日字母"></div>
+              <div class="mission-actions">
+                <button class="primary-action" id="startRound">开始服务</button>
+                <button class="secondary-action" id="reviewPets">查看图鉴</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        </section>
+
+        <section class="challenge-page hidden" id="challengePage" aria-label="字母掌握检测游戏">
+          <section class="challenge-stage">
+            <div class="section-heading">
+              <div>
+                <span class="kicker">掌握检测</span>
+                <h2>魔法字母游戏</h2>
+              </div>
+            </div>
+            <nav class="mini-game-tabs" id="miniGameTabs" aria-label="检测小游戏选择"></nav>
+            <section class="mini-game-panel" id="miniGamePanel" aria-live="polite"></section>
+          </section>
+        </section>
+
+        <section class="game-page hidden" id="gamePage" aria-label="游戏操作台">
+          <div class="game-head">
+            <button class="secondary-action" id="backToMap">返回地图</button>
+            <div>
+              <span class="kicker">正在闯关</span>
+              <h2 id="activeLevelTitle">点餐小侦探</h2>
+            </div>
+          </div>
+          <section class="game-letter-dock" aria-label="今日字母">
+            <div class="letter-chips" id="gameLetters"></div>
+          </section>
+          <section class="workbench" aria-label="游戏关卡">
+          <nav class="level-tabs" id="levelTabs" aria-label="关卡选择"></nav>
+          <section class="game-panel" id="gamePanel" aria-live="polite"></section>
+          </section>
+        </section>
+
+        <section class="reward-page hidden" id="rewardPage" aria-label="奖励页面">
+          <section class="reward-stage">
+            <div>
+              <span class="kicker">奖励柜台</span>
+              <h2>今天收获</h2>
+            </div>
+            <div class="reward-summary" id="rewardSummary"></div>
+          </section>
+          <section class="sticker-wall" id="stickerWall" aria-label="贴纸墙"></section>
+        <section class="pet-book" id="petBook" aria-label="我的字母宠物图鉴">
+          <div class="section-heading">
+            <span class="kicker">宠物图鉴</span>
+            <h2>我的字母精灵</h2>
+          </div>
+          <div class="book-grid" id="bookGrid"></div>
+        </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="reward-overlay" id="rewardOverlay" aria-hidden="true"></div>
+    <script src="./app.js?v=20260607-plain-ultra"></script>
+  </body>
+</html>
