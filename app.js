@@ -4,7 +4,11 @@ const DAY_SETS = [
   ["p", "i", "n"],
   ["m", "d", "g"],
   ["o", "c", "k"],
-  ["s", "p", "m"]
+  ["e", "r", "u"],
+  ["b", "f", "h"],
+  ["j", "l", "q"],
+  ["v", "w", "x"],
+  ["y", "z"]
 ];
 
 const LEVELS = [
@@ -83,6 +87,7 @@ const state = {
   bubbleRound: 0,
   echoTarget: null,
   echoSubmitted: false,
+  echoTool: "pen",
   canvasHeight: 420,
   progress: loadProgress(),
   rewards: loadRewards(),
@@ -408,17 +413,19 @@ function renderEchoGame() {
         <div class="writing-board echo-paper ${submittedClass}">
           <div class="writing-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
           <canvas id="writeCanvas" aria-label="魔法羊皮纸四线三格手写区"></canvas>
-          ${state.echoSubmitted ? `<div class="answer-reveal guide-letter ${getGuideClass(letter.toUpperCase())}">${letter.toUpperCase()}</div>` : ""}
+          ${state.echoSubmitted ? answerRevealPair(letter) : ""}
           <div class="magic-ink" id="magicInk" aria-hidden="true"></div>
         </div>
         <div class="echo-actions">
+          <button class="mini-btn ${state.echoTool === "pen" ? "active-tool" : ""}" id="echoPen">画笔</button>
+          <button class="mini-btn ${state.echoTool === "eraser" ? "active-tool" : ""}" id="echoEraser">橡皮擦</button>
           <button class="mini-btn" id="echoClear">清空</button>
           <button class="mini-btn" id="echoNext">换一组</button>
           <button class="primary-action" id="echoSubmit">提交解密</button>
           <button class="parent-btn yes ${state.echoSubmitted ? "" : "disabled"}" id="echoCorrect">我写对啦！</button>
           <button class="parent-btn no" id="echoRetry">再练一次</button>
         </div>
-        <div class="feedback-box" id="echoFeedback">${state.echoSubmitted ? `瞧！正确答案是 ${letter.toUpperCase()}！比对一下，你写对了吗？` : "听到字母名后，把字母写在四线三格里。"}</div>
+        <div class="feedback-box" id="echoFeedback">${state.echoSubmitted ? `瞧！正确答案是 ${letter.toUpperCase()} 和 ${letter}！比对一下，你写对了吗？` : "听到字母名后，把大小写写在四线三格里。写错了可以用橡皮擦擦掉笔画。"}</div>
       </section>
       <section class="energy-rack">
         <div class="section-heading">
@@ -435,8 +442,16 @@ function renderEchoGame() {
       </section>
     </div>
   `;
-  setupCanvas(letter.toUpperCase());
+  setupCanvas(letter.toUpperCase(), { eraser: state.echoTool === "eraser" });
   document.getElementById("echoListen").addEventListener("click", () => speakLetterName(letter));
+  document.getElementById("echoPen").addEventListener("click", () => {
+    state.echoTool = "pen";
+    renderEchoGame();
+  });
+  document.getElementById("echoEraser").addEventListener("click", () => {
+    state.echoTool = "eraser";
+    renderEchoGame();
+  });
   document.getElementById("echoClear").addEventListener("click", () => {
     state.strokes = [];
     state.strokesPreview = null;
@@ -470,6 +485,22 @@ function renderEchoGame() {
     }
     unlockChallengeLetter(letter);
   });
+}
+
+function answerRevealPair(letter) {
+  return `
+    <div class="answer-reveal-pair" aria-hidden="true">
+      <span class="answer-shadow answer-upper">${letter.toUpperCase()}</span>
+      <span class="answer-shadow ${answerLowerClass(letter)}">${letter}</span>
+    </div>
+  `;
+}
+
+function answerLowerClass(letter) {
+  if (letter === "f" || letter === "j") return "answer-lower-full";
+  if (ASCENDERS.has(letter)) return "answer-lower-upper";
+  if (DESCENDERS.has(letter)) return "answer-lower-lower";
+  return "answer-lower-middle";
 }
 
 function renderDetective() {
@@ -740,17 +771,20 @@ function getGuideClass(target) {
   return "guide-middle";
 }
 
-function setupCanvas(target) {
+function setupCanvas(target, options = {}) {
   const canvas = document.getElementById("writeCanvas");
   const board = canvas.parentElement;
+  const isEraser = Boolean(options.eraser);
   const rect = board.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const height = Math.max(360, Math.round(rect.height));
   state.canvasHeight = height;
   state.strokesPreview = null;
+  board.classList.toggle("eraser-mode", isEraser);
   canvas.width = Math.floor(rect.width * ratio);
   canvas.height = Math.floor(height * ratio);
   canvas.style.height = `${height}px`;
+  canvas.dataset.tool = isEraser ? "eraser" : "pen";
   const ctx = canvas.getContext("2d");
   ctx.scale(ratio, ratio);
   drawGuideLines(ctx, rect.width, height);
@@ -762,10 +796,18 @@ function setupCanvas(target) {
     drawing = true;
     current = [];
     canvas.setPointerCapture(event.pointerId);
+    if (isEraser) {
+      eraseAt(event);
+      return;
+    }
     addPoint(event);
   };
   canvas.onpointermove = (event) => {
     if (!drawing) return;
+    if (isEraser) {
+      eraseAt(event);
+      return;
+    }
     addPoint(event);
     redrawCanvas(ctx, rect.width, height);
     sparkleAt(event);
@@ -773,15 +815,31 @@ function setupCanvas(target) {
   canvas.onpointerup = () => {
     if (!drawing) return;
     drawing = false;
+    if (isEraser) {
+      state.strokesPreview = null;
+      redrawCanvas(ctx, rect.width, height);
+      return;
+    }
     if (current.length) state.strokes.push(current);
     state.strokesPreview = null;
     redrawCanvas(ctx, rect.width, height);
   };
 
-  function addPoint(event) {
+  function getPoint(event) {
     const box = canvas.getBoundingClientRect();
-    current.push({ x: event.clientX - box.left, y: event.clientY - box.top });
+    return { x: event.clientX - box.left, y: event.clientY - box.top };
+  }
+
+  function addPoint(event) {
+    current.push(getPoint(event));
     state.strokesPreview = current;
+  }
+
+  function eraseAt(event) {
+    const point = getPoint(event);
+    state.strokes = state.strokes.filter((stroke) => !strokeNearPoint(stroke, point, 28));
+    state.strokesPreview = null;
+    redrawCanvas(ctx, rect.width, height);
   }
 
   function sparkleAt(event) {
@@ -828,6 +886,26 @@ function drawStroke(ctx, stroke) {
   drawLayer("rgba(255, 55, 55, 0.52)", 12, 14);
   drawLayer("rgba(255, 223, 88, 0.95)", 5, 10);
   ctx.shadowBlur = 0;
+}
+
+function strokeNearPoint(stroke, point, radius) {
+  if (stroke.length === 1) return distance(stroke[0], point) <= radius;
+  for (let index = 1; index < stroke.length; index += 1) {
+    if (distanceToSegment(point, stroke[index - 1], stroke[index]) <= radius) return true;
+  }
+  return false;
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function distanceToSegment(point, start, end) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  if (dx === 0 && dy === 0) return distance(point, start);
+  const t = Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy)));
+  return distance(point, { x: start.x + t * dx, y: start.y + t * dy });
 }
 
 function evaluateStrokes(target) {

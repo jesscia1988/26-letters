@@ -727,10 +727,77 @@ h2 {
   animation: revealLetter 720ms cubic-bezier(.2, .9, .25, 1.25) both;
 }
 
+.answer-reveal-pair {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  animation: revealLetter 720ms cubic-bezier(.2, .9, .25, 1.25) both;
+}
+
+.answer-shadow {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: rgba(245, 111, 94, 0.48);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    0 0 16px rgba(255, 216, 102, 0.9),
+    0 0 34px rgba(121, 184, 255, 0.52);
+}
+
+.answer-upper {
+  left: 3%;
+  width: 46%;
+  top: 20%;
+  height: 38%;
+  font-size: clamp(8rem, 17vw, 16rem);
+}
+
+.answer-lower-upper {
+  right: 3%;
+  width: 46%;
+  top: 20%;
+  height: 38%;
+  font-size: clamp(8rem, 17vw, 16rem);
+}
+
+.answer-lower-middle {
+  right: 3%;
+  width: 46%;
+  top: 39%;
+  height: 19%;
+  font-size: clamp(4.6rem, 10vw, 9.5rem);
+}
+
+.answer-lower-lower {
+  right: 3%;
+  width: 46%;
+  top: 39%;
+  height: 37%;
+  font-size: clamp(7rem, 15vw, 14rem);
+}
+
+.answer-lower-full {
+  right: 3%;
+  width: 46%;
+  top: 20%;
+  height: 57%;
+  font-size: clamp(8.5rem, 18vw, 17rem);
+}
+
 .echo-actions {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
   gap: 8px;
+}
+
+.mini-btn.active-tool {
+  background: #ffd24a;
+  box-shadow:
+    0 0 0 3px rgba(31, 111, 255, 0.22),
+    3px 3px 0 var(--ink);
 }
 
 .parent-btn.disabled {
@@ -1177,6 +1244,17 @@ h2 {
   height: 100%;
   display: block;
   touch-action: none;
+}
+
+.writing-board.eraser-mode {
+  box-shadow:
+    0 0 0 4px rgba(31, 111, 255, 0.28),
+    0 0 34px rgba(31, 111, 255, 0.28),
+    var(--shadow);
+}
+
+.writing-board.eraser-mode canvas {
+  cursor: grab;
 }
 
 .guide-letter {
